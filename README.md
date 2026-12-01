@@ -1,16 +1,16 @@
-# Dataset manifests and ProgramSSA schema
+# Static Windows PE Program-Graph Dataset
 
-This directory is packaged to be published as a standalone dataset repository alongside the paper's experiment-code repository (`paper/`). It contains the fixed split manifests, summary statistics, deduplication audit, manifest validator, and the `ProgramSSA` protobuf schema.
+This repository provides a standalone static Windows PE program-graph dataset release, including fixed temporal split manifests, split summary statistics, a manifest validator, and the `ProgramSSA` protobuf schema and parser.
 
 > **No original binaries redistributed:** For safety and licensing reasons, this dataset does **not** include original Windows PE binaries (benign or malicious). Only statically recovered `ProgramSSA` protobuf representations and metadata manifests are released.
 
 ## ProgramSSA download (IEEE DataPort)
 
-The gzip-compressed `ProgramSSA` protobuf files for the 314,616 samples (~200 GB) are hosted on **IEEE DataPort**:
+The gzip-compressed `ProgramSSA` protobuf files for the 314,616 samples (~152 GiB packaged; benign samples irreversibly sanitized) are hosted on **IEEE DataPort**:
 
 - **IEEE DataPort DOI:** `<IEEE_DATAPORT_DOI>` *(placeholder — replace with the published IEEE DataPort DOI after uploading the protobuf archive)*
 
-After downloading and extracting the archive, place the files under `programs/<sha256>` relative to this directory (i.e., `dataset/programs/<sha256>` when placed alongside `paper/`).
+After downloading and extracting the archive, place the files under `programs/<sha256>` relative to this directory.
 
 ## Splits and dataset summary
 
@@ -46,7 +46,7 @@ Each file under `programs/<sha256>` is a **gzip-compressed proto3** serializatio
 - **`ProgramSSA`** (top-level message)
   - `arch`: target architecture (`ARCH_X86`, `ARCH_X86_64`, `ARCH_OTHER`).
   - `functions`: recovered internal `Function` list.
-  - `mnemonic_table`, `string_table`: interned string tables referenced by `Instruction.mnemonic_id` and `OperandPiece.text_id`.
+  - `mnemonic_table`, `string_table`: interned string tables referenced by `Instruction.mnemonic_id` and `OperandPiece.text_id` (`string_table` is cleared in sanitized benign samples).
   - `extra_function`: external/imported function table (`ExtraFunction` with `dll`, `name`, and `addr`).
 - **`Function`**: `name`, entry address `entry`, `name_source`, and `blocks` (`repeated BasicBlock`).
 - **`BasicBlock`**: block `id`, address range `[start, stop]`, intra-function CFG successors `succs` (referencing sibling `BasicBlock.id` values), P-Code operations `ops` (`repeated PcodeOp`), and disassembly `asm` (`repeated Instruction`).
@@ -88,4 +88,4 @@ protoc -I schema --python_out=schema schema/program.proto
 
 ## License
 
-Released under the [MIT License](LICENSE).
+The manifests, schema, and validation scripts in this repository are released under the [MIT License](LICENSE). The separately hosted `ProgramSSA` protobuf archives on IEEE DataPort are provided strictly for non-commercial academic research.
