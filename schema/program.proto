@@ -1,0 +1,590 @@
+syntax = "proto3";
+
+package program;
+
+enum Arch {
+  ARCH_UNSPECIFIED = 0;
+  ARCH_X86 = 1;
+  ARCH_X86_64 = 2;
+  ARCH_OTHER = 3;
+}
+
+// Address spaces documented in docs/languages/html/sleigh.html.
+enum AddressSpace {
+  ADDRESS_SPACE_UNSPECIFIED = 0;
+  ADDRESS_SPACE_RAM = 1;
+  ADDRESS_SPACE_REGISTER = 2;
+  ADDRESS_SPACE_UNIQUE = 3;
+  ADDRESS_SPACE_CONST = 4;
+  ADDRESS_SPACE_STACK = 5;
+  ADDRESS_SPACE_EXTERNAL = 6;
+  ADDRESS_SPACE_OTHER = 7;
+}
+
+// x86/x64 base register names (from Ghidra x86 ia.sinc).
+enum Register {
+  REGISTER_UNSPECIFIED = 0;
+  REGISTER_RAX = 1;
+  REGISTER_RCX = 2;
+  REGISTER_RDX = 3;
+  REGISTER_RBX = 4;
+  REGISTER_RSP = 5;
+  REGISTER_RBP = 6;
+  REGISTER_RSI = 7;
+  REGISTER_RDI = 8;
+  REGISTER_EAX = 9;
+  REGISTER_ECX = 10;
+  REGISTER_EDX = 11;
+  REGISTER_EBX = 12;
+  REGISTER_ESP = 13;
+  REGISTER_EBP = 14;
+  REGISTER_ESI = 15;
+  REGISTER_EDI = 16;
+  REGISTER_AX = 17;
+  REGISTER_CX = 18;
+  REGISTER_DX = 19;
+  REGISTER_BX = 20;
+  REGISTER_SP = 21;
+  REGISTER_BP = 22;
+  REGISTER_SI = 23;
+  REGISTER_DI = 24;
+  REGISTER_AL = 25;
+  REGISTER_AH = 26;
+  REGISTER_CL = 27;
+  REGISTER_CH = 28;
+  REGISTER_DL = 29;
+  REGISTER_DH = 30;
+  REGISTER_BL = 31;
+  REGISTER_BH = 32;
+  REGISTER_SPL = 33;
+  REGISTER_BPL = 34;
+  REGISTER_SIL = 35;
+  REGISTER_DIL = 36;
+  REGISTER_R8 = 37;
+  REGISTER_R9 = 38;
+  REGISTER_R10 = 39;
+  REGISTER_R11 = 40;
+  REGISTER_R12 = 41;
+  REGISTER_R13 = 42;
+  REGISTER_R14 = 43;
+  REGISTER_R15 = 44;
+  REGISTER_R8D = 45;
+  REGISTER_R9D = 46;
+  REGISTER_R10D = 47;
+  REGISTER_R11D = 48;
+  REGISTER_R12D = 49;
+  REGISTER_R13D = 50;
+  REGISTER_R14D = 51;
+  REGISTER_R15D = 52;
+  REGISTER_R8W = 53;
+  REGISTER_R9W = 54;
+  REGISTER_R10W = 55;
+  REGISTER_R11W = 56;
+  REGISTER_R12W = 57;
+  REGISTER_R13W = 58;
+  REGISTER_R14W = 59;
+  REGISTER_R15W = 60;
+  REGISTER_R8B = 61;
+  REGISTER_R9B = 62;
+  REGISTER_R10B = 63;
+  REGISTER_R11B = 64;
+  REGISTER_R12B = 65;
+  REGISTER_R13B = 66;
+  REGISTER_R14B = 67;
+  REGISTER_R15B = 68;
+  REGISTER_ES = 69;
+  REGISTER_CS = 70;
+  REGISTER_SS = 71;
+  REGISTER_DS = 72;
+  REGISTER_FS = 73;
+  REGISTER_GS = 74;
+  REGISTER_FS_OFFSET = 75;
+  REGISTER_GS_OFFSET = 76;
+  REGISTER_CF = 77;
+  REGISTER_PF = 78;
+  REGISTER_AF = 79;
+  REGISTER_ZF = 80;
+  REGISTER_SF = 81;
+  REGISTER_TF = 82;
+  REGISTER_IF = 83;
+  REGISTER_DF = 84;
+  REGISTER_OF = 85;
+  REGISTER_IOPL = 86;
+  REGISTER_NT = 87;
+  REGISTER_RF = 88;
+  REGISTER_VM = 89;
+  REGISTER_AC = 90;
+  REGISTER_VIF = 91;
+  REGISTER_VIP = 92;
+  REGISTER_ID = 93;
+  REGISTER_RFLAGS = 94;
+  REGISTER_EFLAGS = 95;
+  REGISTER_FLAGS = 96;
+  REGISTER_RIP = 97;
+  REGISTER_EIP = 98;
+  REGISTER_IP = 99;
+  REGISTER_DR0 = 100;
+  REGISTER_DR1 = 101;
+  REGISTER_DR2 = 102;
+  REGISTER_DR3 = 103;
+  REGISTER_DR4 = 104;
+  REGISTER_DR5 = 105;
+  REGISTER_DR6 = 106;
+  REGISTER_DR7 = 107;
+  REGISTER_DR8 = 108;
+  REGISTER_DR9 = 109;
+  REGISTER_DR10 = 110;
+  REGISTER_DR11 = 111;
+  REGISTER_DR12 = 112;
+  REGISTER_DR13 = 113;
+  REGISTER_DR14 = 114;
+  REGISTER_DR15 = 115;
+  REGISTER_CR0 = 116;
+  REGISTER_CR1 = 117;
+  REGISTER_CR2 = 118;
+  REGISTER_CR3 = 119;
+  REGISTER_CR4 = 120;
+  REGISTER_CR5 = 121;
+  REGISTER_CR6 = 122;
+  REGISTER_CR7 = 123;
+  REGISTER_CR8 = 124;
+  REGISTER_CR9 = 125;
+  REGISTER_CR10 = 126;
+  REGISTER_CR11 = 127;
+  REGISTER_CR12 = 128;
+  REGISTER_CR13 = 129;
+  REGISTER_CR14 = 130;
+  REGISTER_CR15 = 131;
+  REGISTER_TR0 = 132;
+  REGISTER_TR1 = 133;
+  REGISTER_TR2 = 134;
+  REGISTER_TR3 = 135;
+  REGISTER_TR4 = 136;
+  REGISTER_TR5 = 137;
+  REGISTER_TR6 = 138;
+  REGISTER_TR7 = 139;
+  REGISTER_XCR0 = 140;
+  REGISTER_BNDCFGS = 141;
+  REGISTER_BNDCFGU = 142;
+  REGISTER_BNDSTATUS = 143;
+  REGISTER_BND0 = 144;
+  REGISTER_BND1 = 145;
+  REGISTER_BND2 = 146;
+  REGISTER_BND3 = 147;
+  REGISTER_BND0_LB = 148;
+  REGISTER_BND0_UB = 149;
+  REGISTER_BND1_LB = 150;
+  REGISTER_BND1_UB = 151;
+  REGISTER_BND2_LB = 152;
+  REGISTER_BND2_UB = 153;
+  REGISTER_BND3_LB = 154;
+  REGISTER_BND3_UB = 155;
+  REGISTER_SSP = 156;
+  REGISTER_IA32_PL2_SSP = 157;
+  REGISTER_IA32_PL1_SSP = 158;
+  REGISTER_IA32_PL0_SSP = 159;
+  REGISTER_C0 = 160;
+  REGISTER_C1 = 161;
+  REGISTER_C2 = 162;
+  REGISTER_C3 = 163;
+  REGISTER_MXCSR = 164;
+  REGISTER_FPUCONTROLWORD = 165;
+  REGISTER_FPUSTATUSWORD = 166;
+  REGISTER_FPUTAGWORD = 167;
+  REGISTER_FPULASTINSTRUCTIONOPCODE = 168;
+  REGISTER_FPUDATAPOINTER = 169;
+  REGISTER_FPUINSTRUCTIONPOINTER = 170;
+  REGISTER_FPUPTRSELECTOR = 171;
+  REGISTER_FPUDATASELECTOR = 172;
+  REGISTER_ST0 = 173;
+  REGISTER_ST1 = 174;
+  REGISTER_ST2 = 175;
+  REGISTER_ST3 = 176;
+  REGISTER_ST4 = 177;
+  REGISTER_ST5 = 178;
+  REGISTER_ST6 = 179;
+  REGISTER_ST7 = 180;
+  REGISTER_MM0 = 181;
+  REGISTER_MM1 = 182;
+  REGISTER_MM2 = 183;
+  REGISTER_MM3 = 184;
+  REGISTER_MM4 = 185;
+  REGISTER_MM5 = 186;
+  REGISTER_MM6 = 187;
+  REGISTER_MM7 = 188;
+  REGISTER_XMM0 = 189;
+  REGISTER_XMM1 = 190;
+  REGISTER_XMM2 = 191;
+  REGISTER_XMM3 = 192;
+  REGISTER_XMM4 = 193;
+  REGISTER_XMM5 = 194;
+  REGISTER_XMM6 = 195;
+  REGISTER_XMM7 = 196;
+  REGISTER_XMM8 = 197;
+  REGISTER_XMM9 = 198;
+  REGISTER_XMM10 = 199;
+  REGISTER_XMM11 = 200;
+  REGISTER_XMM12 = 201;
+  REGISTER_XMM13 = 202;
+  REGISTER_XMM14 = 203;
+  REGISTER_XMM15 = 204;
+  REGISTER_XMM16 = 205;
+  REGISTER_XMM17 = 206;
+  REGISTER_XMM18 = 207;
+  REGISTER_XMM19 = 208;
+  REGISTER_XMM20 = 209;
+  REGISTER_XMM21 = 210;
+  REGISTER_XMM22 = 211;
+  REGISTER_XMM23 = 212;
+  REGISTER_XMM24 = 213;
+  REGISTER_XMM25 = 214;
+  REGISTER_XMM26 = 215;
+  REGISTER_XMM27 = 216;
+  REGISTER_XMM28 = 217;
+  REGISTER_XMM29 = 218;
+  REGISTER_XMM30 = 219;
+  REGISTER_XMM31 = 220;
+  REGISTER_YMM0 = 221;
+  REGISTER_YMM1 = 222;
+  REGISTER_YMM2 = 223;
+  REGISTER_YMM3 = 224;
+  REGISTER_YMM4 = 225;
+  REGISTER_YMM5 = 226;
+  REGISTER_YMM6 = 227;
+  REGISTER_YMM7 = 228;
+  REGISTER_YMM8 = 229;
+  REGISTER_YMM9 = 230;
+  REGISTER_YMM10 = 231;
+  REGISTER_YMM11 = 232;
+  REGISTER_YMM12 = 233;
+  REGISTER_YMM13 = 234;
+  REGISTER_YMM14 = 235;
+  REGISTER_YMM15 = 236;
+  REGISTER_YMM16 = 237;
+  REGISTER_YMM17 = 238;
+  REGISTER_YMM18 = 239;
+  REGISTER_YMM19 = 240;
+  REGISTER_YMM20 = 241;
+  REGISTER_YMM21 = 242;
+  REGISTER_YMM22 = 243;
+  REGISTER_YMM23 = 244;
+  REGISTER_YMM24 = 245;
+  REGISTER_YMM25 = 246;
+  REGISTER_YMM26 = 247;
+  REGISTER_YMM27 = 248;
+  REGISTER_YMM28 = 249;
+  REGISTER_YMM29 = 250;
+  REGISTER_YMM30 = 251;
+  REGISTER_YMM31 = 252;
+  REGISTER_ZMM0 = 253;
+  REGISTER_ZMM1 = 254;
+  REGISTER_ZMM2 = 255;
+  REGISTER_ZMM3 = 256;
+  REGISTER_ZMM4 = 257;
+  REGISTER_ZMM5 = 258;
+  REGISTER_ZMM6 = 259;
+  REGISTER_ZMM7 = 260;
+  REGISTER_ZMM8 = 261;
+  REGISTER_ZMM9 = 262;
+  REGISTER_ZMM10 = 263;
+  REGISTER_ZMM11 = 264;
+  REGISTER_ZMM12 = 265;
+  REGISTER_ZMM13 = 266;
+  REGISTER_ZMM14 = 267;
+  REGISTER_ZMM15 = 268;
+  REGISTER_ZMM16 = 269;
+  REGISTER_ZMM17 = 270;
+  REGISTER_ZMM18 = 271;
+  REGISTER_ZMM19 = 272;
+  REGISTER_ZMM20 = 273;
+  REGISTER_ZMM21 = 274;
+  REGISTER_ZMM22 = 275;
+  REGISTER_ZMM23 = 276;
+  REGISTER_ZMM24 = 277;
+  REGISTER_ZMM25 = 278;
+  REGISTER_ZMM26 = 279;
+  REGISTER_ZMM27 = 280;
+  REGISTER_ZMM28 = 281;
+  REGISTER_ZMM29 = 282;
+  REGISTER_ZMM30 = 283;
+  REGISTER_ZMM31 = 284;
+  REGISTER_K0 = 285;
+  REGISTER_K1 = 286;
+  REGISTER_K2 = 287;
+  REGISTER_K3 = 288;
+  REGISTER_K4 = 289;
+  REGISTER_K5 = 290;
+  REGISTER_K6 = 291;
+  REGISTER_K7 = 292;
+  REGISTER_IDTR = 293;
+  REGISTER_IDTR_ADDRESS = 294;
+  REGISTER_IDTR_LIMIT = 295;
+  REGISTER_GDTR = 296;
+  REGISTER_GDTR_ADDRESS = 297;
+  REGISTER_GDTR_LIMIT = 298;
+  REGISTER_LDTR = 299;
+  REGISTER_LDTR_ADDRESS = 300;
+  REGISTER_LDTR_LIMIT = 301;
+  REGISTER_LDTR_ATTRIBUTES = 302;
+  REGISTER_TR = 303;
+  REGISTER_TR_ADDRESS = 304;
+  REGISTER_TR_LIMIT = 305;
+  REGISTER_TR_ATTRIBUTES = 306;
+  REGISTER_OTHER = 307;
+}
+
+// P-code ops documented in docs/languages/html/reference.html.
+enum PcodeOpCode {
+  PCODE_OP_UNSPECIFIED = 0;
+  PCODE_OP_BOOL_AND = 1;
+  PCODE_OP_BOOL_NEGATE = 2;
+  PCODE_OP_BOOL_OR = 3;
+  PCODE_OP_BOOL_XOR = 4;
+  PCODE_OP_BRANCH = 5;
+  PCODE_OP_BRANCHIND = 6;
+  PCODE_OP_CALL = 7;
+  PCODE_OP_CALLIND = 8;
+  PCODE_OP_CAST = 9;
+  PCODE_OP_CBRANCH = 10;
+  PCODE_OP_COPY = 11;
+  PCODE_OP_CPOOLREF = 12;
+  PCODE_OP_EXTRACT = 13;
+  PCODE_OP_FLOAT2FLOAT = 14;
+  PCODE_OP_FLOAT_ABS = 15;
+  PCODE_OP_FLOAT_ADD = 16;
+  PCODE_OP_FLOAT_CEIL = 17;
+  PCODE_OP_FLOAT_DIV = 18;
+  PCODE_OP_FLOAT_EQUAL = 19;
+  PCODE_OP_FLOAT_FLOOR = 20;
+  PCODE_OP_FLOAT_LESS = 21;
+  PCODE_OP_FLOAT_LESSEQUAL = 22;
+  PCODE_OP_FLOAT_MULT = 23;
+  PCODE_OP_FLOAT_NAN = 24;
+  PCODE_OP_FLOAT_NEG = 25;
+  PCODE_OP_FLOAT_NOTEQUAL = 26;
+  PCODE_OP_FLOAT_ROUND = 27;
+  PCODE_OP_FLOAT_SQRT = 28;
+  PCODE_OP_FLOAT_SUB = 29;
+  PCODE_OP_INDIRECT = 30;
+  PCODE_OP_INSERT = 31;
+  PCODE_OP_INT2FLOAT = 32;
+  PCODE_OP_INT_2COMP = 33;
+  PCODE_OP_INT_ADD = 34;
+  PCODE_OP_INT_AND = 35;
+  PCODE_OP_INT_CARRY = 36;
+  PCODE_OP_INT_DIV = 37;
+  PCODE_OP_INT_EQUAL = 38;
+  PCODE_OP_INT_LEFT = 39;
+  PCODE_OP_INT_LESS = 40;
+  PCODE_OP_INT_LESSEQUAL = 41;
+  PCODE_OP_INT_MULT = 42;
+  PCODE_OP_INT_NEGATE = 43;
+  PCODE_OP_INT_NOTEQUAL = 44;
+  PCODE_OP_INT_OR = 45;
+  PCODE_OP_INT_REM = 46;
+  PCODE_OP_INT_RIGHT = 47;
+  PCODE_OP_INT_SBORROW = 48;
+  PCODE_OP_INT_SCARRY = 49;
+  PCODE_OP_INT_SDIV = 50;
+  PCODE_OP_INT_SEXT = 51;
+  PCODE_OP_INT_SLESS = 52;
+  PCODE_OP_INT_SLESSEQUAL = 53;
+  PCODE_OP_INT_SREM = 54;
+  PCODE_OP_INT_SRIGHT = 55;
+  PCODE_OP_INT_SUB = 56;
+  PCODE_OP_INT_XOR = 57;
+  PCODE_OP_INT_ZEXT = 58;
+  PCODE_OP_LOAD = 59;
+  PCODE_OP_LZCOUNT = 60;
+  PCODE_OP_MULTIEQUAL = 61;
+  PCODE_OP_NEW = 62;
+  PCODE_OP_PIECE = 63;
+  PCODE_OP_POPCOUNT = 64;
+  PCODE_OP_PTRADD = 65;
+  PCODE_OP_PTRSUB = 66;
+  PCODE_OP_RETURN = 67;
+  PCODE_OP_STORE = 68;
+  PCODE_OP_SUBPIECE = 69;
+  PCODE_OP_TRUNC = 70;
+}
+
+enum FunctionNameSource {
+  FUNCTION_NAME_SOURCE_UNSPECIFIED = 0;
+  FUNCTION_NAME_SOURCE_DEFAULT = 1;
+  FUNCTION_NAME_SOURCE_ANALYSIS = 2;
+  FUNCTION_NAME_SOURCE_AI = 3;
+  FUNCTION_NAME_SOURCE_IMPORTED = 4;
+  FUNCTION_NAME_SOURCE_USER_DEFINED = 5;
+}
+enum PcodeOpCodeID {
+  UNSPECIFIED = 0; // Placeholder for unimplemented instruction
+  COPY = 1; // Copy one operand to another
+  LOAD = 2; // Dereference a pointer into specified space
+  STORE = 3; // Store at a pointer into specified space
+  BRANCH = 4; // Always branch
+  CBRANCH = 5; // Conditional branch
+  BRANCHIND = 6; // An indirect branch (jumptable)
+  CALL = 7; // A call with absolute address
+  CALLIND = 8; // An indirect call
+  CALLOTHER = 9; // Other unusual subroutine calling conventions
+  RETURN = 10; // A return from subroutine
+  INT_EQUAL = 11; // Return TRUE if operand1 == operand2
+  INT_NOTEQUAL = 12; // Return TRUE if operand1 != operand2
+  INT_SLESS = 13; // Return TRUE if signed op1 < signed op2
+  INT_SLESSEQUAL = 14; // Return TRUE if signed op1 <= signed op2
+  INT_LESS = 15; // Return TRUE if unsigned op1 < unsigned op2
+  INT_LESSEQUAL = 16; // Return TRUE if unsigned op1 <= unsigned op2
+  INT_ZEXT = 17; // Zero extend operand
+  INT_SEXT = 18; // Sign extend operand
+  INT_ADD = 19; // Unsigned addition of operands of same size
+  INT_SUB = 20; // Unsigned subtraction of operands of same size
+  INT_CARRY = 21; // TRUE if adding two operands has overflow (carry)
+  INT_SCARRY = 22; // TRUE if carry in signed addition of 2 ops
+  INT_SBORROW = 23; // TRUE if borrow in signed subtraction of 2 ops
+  INT_2COMP = 24; // Twos complement (for subtracting) of operand
+  INT_NEGATE = 25;
+  INT_XOR = 26; // Exclusive OR of two operands of same size
+  INT_AND = 27;
+  INT_OR = 28;
+  INT_LEFT = 29; // Left shift
+  INT_RIGHT = 30; // Right shift zero fill
+  INT_SRIGHT = 31; // Signed right shift
+  INT_MULT = 32; // Integer multiplication
+  INT_DIV = 33; // Unsigned integer division
+  INT_SDIV = 34; // Signed integer division
+  INT_REM = 35; // Unsigned mod (remainder)
+  INT_SREM = 36; // Signed mod (remainder)
+  BOOL_NEGATE = 37; // Boolean negate or not
+  BOOL_XOR = 38; // Boolean xor
+  BOOL_AND = 39; // Boolean and (&&)
+  BOOL_OR = 40; // Boolean or (||)
+  FLOAT_EQUAL = 41; // Return TRUE if operand1 == operand2
+  FLOAT_NOTEQUAL = 42; // Return TRUE if operand1 != operand2
+  FLOAT_LESS = 43; // Return TRUE if op1 < op2
+  FLOAT_LESSEQUAL = 44; // Return TRUE if op1 <= op2
+  FLOAT_NAN = 46; // Return TRUE if neither op1 is NaN
+  FLOAT_ADD = 47; // float addition
+  FLOAT_DIV = 48; // float division
+  FLOAT_MULT = 49; // float multiplication
+  FLOAT_SUB = 50; // float subtraction
+  FLOAT_NEG = 51; // float negation
+  FLOAT_ABS = 52; // float absolute value
+  FLOAT_SQRT = 53; // float square root
+  FLOAT_INT2FLOAT = 54; // convert int type to float type
+  FLOAT_FLOAT2FLOAT = 55; // convert between float sizes
+  FLOAT_TRUNC = 56; // round towards zero
+  FLOAT_CEIL = 57; // round towards +infinity
+  FLOAT_FLOOR = 58; // round towards -infinity
+  FLOAT_ROUND = 59; // round towards nearest
+  MULTIEQUAL = 60; // Output equal to one of inputs, depending on execution
+  INDIRECT = 61; // Output probably equals input, but may be indirectly affected
+  PIECE = 62; // Output is constructed from multiple pieces
+  SUBPIECE = 63; // Output is a subpiece of input0, input1=offset into input0
+  CAST = 64; // Cast from one type to another
+  PTRADD = 65; // outptr = ptrbase,offset, (size multiplier)
+  PTRSUB = 66; // outptr = &(ptr->subfield)
+  SEGMENTOP = 67;
+  CPOOLREF = 68;
+  NEW = 69;
+  INSERT = 70;
+  ZPULL = 71;
+  POPCOUNT = 72;
+  LZCOUNT = 73;
+  SPULL = 74;
+  PCODE_MAX = 75; // Maximum value for pcode opcodes
+}
+enum OperandPieceType {
+  OPERAND_PIECE_UNSPECIFIED = 0;
+  OPERAND_PIECE_REG = 1;
+  OPERAND_PIECE_IMM = 2;
+  OPERAND_PIECE_ADDR = 3;
+  OPERAND_PIECE_CHAR = 4;
+  OPERAND_PIECE_TEXT = 5;
+}
+
+message OpId {
+  uint64 time = 1;
+  uint64 addr = 2;
+}
+
+message OperandPiece {
+  OperandPieceType type = 1;
+  oneof value {
+    Register reg = 2;
+    sint64 imm = 3;
+    sint64 addr = 4;
+    uint32 chr = 5;
+    uint32 text_id = 6;
+  }
+}
+
+message Operand {
+  repeated OperandPiece pieces = 1;
+}
+
+message Instruction {
+  uint64 addr = 1;
+  uint32 mnemonic_id = 2; // mnemonic_table
+  repeated Operand operands = 3;
+}
+
+message Varnode {
+  AddressSpace space = 1;
+  sint64 offset = 2;
+  uint32 size = 3;
+  uint32 flags = 4;
+  optional OpId defi = 5;
+  Register final_register = 6;
+}
+
+message ExternalDecl {
+  string library = 1;
+  string label = 2;
+  string prototype = 3;
+  repeated string param_names = 4;
+}
+
+message PcodeOp {
+  OpId id = 1;
+  PcodeOpCode opcode = 2;
+  uint32 opcode_id = 3;
+  repeated Varnode inputs = 4;
+  optional Varnode output = 5;
+  uint32 flags = 6;
+  optional uint64 call_target = 7;
+  optional uint32 extern_id = 8;
+}
+
+message BasicBlock {
+  uint32 id = 1;
+  uint64 start = 2;
+  uint64 stop = 3;
+  repeated uint32 succs = 4;
+  repeated PcodeOp ops = 5;
+  repeated Instruction asm = 6;
+}
+
+message Function {
+  reserved 4;
+  reserved "decompiled";
+
+  string name = 1;
+  uint64 entry = 2;
+  repeated BasicBlock blocks = 3;
+  FunctionNameSource name_source = 5;
+}
+message ExtraFunction {
+  string dll = 1;
+  string name = 2;
+  uint64 addr = 3;
+}
+message ProgramSSA {
+  reserved 5;
+  reserved "extern_table";
+
+  Arch arch = 1;
+  repeated Function functions = 2;
+  repeated string mnemonic_table = 3; //Opcode table
+  repeated string string_table = 4; //Character table
+  repeated ExtraFunction extra_function = 6;
+}

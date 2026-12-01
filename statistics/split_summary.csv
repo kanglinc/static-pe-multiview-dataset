@@ -1,0 +1,4 @@
+split,total,benign,malware,minimum_timestamp,maximum_timestamp,construction
+train,88800,42466,46334,2001-12-10,2020-06-30,"malware temporal pre-cutoff excluding held-out families; benign independently time ordered"
+validation,73228,35019,38209,2012-04-26,2020-12-31,"malware later pre-test interval plus family protocol; benign independently time ordered"
+test,152588,72971,79617,2016-01-29,2025-05-18,"later and family-held-out evaluation; benign independently time ordered"

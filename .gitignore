@@ -1,0 +1,19 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Large downloaded/local data (hosted separately on IEEE DataPort)
+programs/
+binaries/
+*.tar
+*.tar.gz
+*.zip
