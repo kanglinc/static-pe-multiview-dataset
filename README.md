@@ -8,7 +8,7 @@ This repository provides a standalone static Windows PE program-graph dataset re
 
 The gzip-compressed `ProgramSSA` protobuf files for the 314,616 samples (~152 GiB packaged; benign samples irreversibly sanitized) are hosted on **IEEE DataPort**:
 
-- **IEEE DataPort DOI:** `<IEEE_DATAPORT_DOI>` *(placeholder — replace with the published IEEE DataPort DOI after uploading the protobuf archive)*
+- **IEEE DataPort DOI:** [10.21227/5kmw-7n57](https://dx.doi.org/10.21227/5kmw-7n57)
 
 After downloading and extracting the archive, place the files under `programs/<sha256>` relative to this directory.
 
