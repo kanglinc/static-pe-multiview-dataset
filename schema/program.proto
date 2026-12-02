@@ -333,7 +333,7 @@ enum Register {
   REGISTER_OTHER = 307;
 }
 
-// P-code ops documented in docs/languages/html/reference.html.
+// Legacy/unused enum with different numbering from Ghidra; use PcodeOpCodeID with PcodeOp.opcode_id.
 enum PcodeOpCode {
   PCODE_OP_UNSPECIFIED = 0;
   PCODE_OP_BOOL_AND = 1;
@@ -533,10 +533,11 @@ message Varnode {
   sint64 offset = 2;
   uint32 size = 3;
   uint32 flags = 4;
-  optional OpId defi = 5;
-  Register final_register = 6;
+  optional OpId defi = 5;            // Unused by benchmark models; cleared in sanitized benign samples.
+  Register final_register = 6;       // Unused by benchmark models.
 }
 
+// Legacy/unused message retained for schema history (see ProgramSSA.extra_function).
 message ExternalDecl {
   string library = 1;
   string label = 2;
@@ -545,14 +546,14 @@ message ExternalDecl {
 }
 
 message PcodeOp {
-  OpId id = 1;
-  PcodeOpCode opcode = 2;
-  uint32 opcode_id = 3;
+  OpId id = 1;                       // Cleared in sanitized benign samples.
+  PcodeOpCode opcode = 2;            // Legacy/unused; use opcode_id (PcodeOpCodeID).
+  uint32 opcode_id = 3;              // Ghidra P-Code opcode ID (see PcodeOpCodeID).
   repeated Varnode inputs = 4;
   optional Varnode output = 5;
   uint32 flags = 6;
   optional uint64 call_target = 7;
-  optional uint32 extern_id = 8;
+  optional uint32 extern_id = 8;     // Legacy/unused; resolve external calls via call_target -> extra_function.
 }
 
 message BasicBlock {
@@ -565,13 +566,13 @@ message BasicBlock {
 }
 
 message Function {
-  reserved 4;
+  reserved 4;                        // Removed legacy field ("decompiled").
   reserved "decompiled";
 
-  string name = 1;
+  string name = 1;                   // Anonymized in sanitized benign samples (sub_*, entry_*, tls_callback_*).
   uint64 entry = 2;
   repeated BasicBlock blocks = 3;
-  FunctionNameSource name_source = 5;
+  FunctionNameSource name_source = 5; // Unused by benchmark models.
 }
 message ExtraFunction {
   string dll = 1;
@@ -579,12 +580,12 @@ message ExtraFunction {
   uint64 addr = 3;
 }
 message ProgramSSA {
-  reserved 5;
+  reserved 5;                        // Removed legacy field ("extern_table"); use extra_function.
   reserved "extern_table";
 
   Arch arch = 1;
   repeated Function functions = 2;
-  repeated string mnemonic_table = 3; //Opcode table
-  repeated string string_table = 4; //Character table
+  repeated string mnemonic_table = 3; // Opcode/mnemonic table
+  repeated string string_table = 4;   // String table (cleared in sanitized benign samples)
   repeated ExtraFunction extra_function = 6;
 }

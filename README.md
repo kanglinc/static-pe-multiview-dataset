@@ -53,6 +53,11 @@ Each file under `programs/<sha256>` is a **gzip-compressed proto3** serializatio
 - **`PcodeOp`**: `id` (`OpId`), `opcode` / `opcode_id` (`PcodeOpCodeID`), operand `inputs` and optional `output` (`Varnode` with `space`, `offset`, `size`, `flags`), and optional `call_target`.
   - **Call resolution:** When `op.HasField("call_target")`, `op.call_target` is matched against internal `Function.entry` addresses to build internal call edges; otherwise it is matched against `ExtraFunction.addr` to resolve external API calls (`dll!name`).
 
+### Schema notes and benign sanitization
+
+- **Legacy / unused fields:** `PcodeOpCode` (`PcodeOp.opcode`), `ExternalDecl`, and `PcodeOp.extern_id` are legacy definitions retained only for schema compatibility (alongside `reserved` fields `decompiled` and `extern_table`). Always decode P-Code opcodes using `PcodeOp.opcode_id` (`PcodeOpCodeID`) and resolve external APIs via `call_target` against `ProgramSSA.extra_function`. `Varnode.defi`, `Varnode.final_register`, and `Function.name_source` are not used by the benchmark models.
+- **Benign sample sanitization:** To avoid redistributing copyright-sensitive benign binary content while preserving 100% graph/feature equivalence, the 150,456 benign `ProgramSSA` files have `string_table` cleared (`text_id = 0`), internal `Function.name` anonymized (`sub_<idx>`, preserving `entry_*` / `tls_callback_*`), block/instruction addresses zeroed, function/external/call-target addresses monotonically remapped, `PcodeOp.id` and `Varnode.defi` cleared, non-zero `RAM`/`CONST` offsets normalized to `1`, and immediate operands bucketed.
+
 ### Minimal Python parsing example
 
 Install `protobuf` (e.g., `pip install protobuf`) and load a sample as follows:
